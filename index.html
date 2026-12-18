@@ -1,50 +1,186 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My Finance Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanceX</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    padding: 20px;
+    background: #080a0f;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+.container {
+    max-width: 450px;
+    margin: auto;
+}
+h1 {
+    font-size: 27px;
+}
+.subtitle {
+    color: #888;
+}
+.card {
+    background: #171b25;
+    padding: 22px;
+    border-radius: 20px;
+    margin: 20px 0;
+}
+.balance {
+    background: linear-gradient(135deg, #252d40, #111827);
+}
+.label {
+    color: #aaa;
+    font-size: 14px;
+}
+.amount {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+.stats {
+    display: flex;
+    gap: 12px;
+}
+.stats .card {
+    flex: 1;
+    min-width: 0;
+}
+.green {
+    color: #45d69b;
+}
+.red {
+    color: #ff7373;
+}
+input, select {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border: 1px solid #303746;
+    border-radius: 10px;
+    background: #171b25;
+    color: white;
+    font-size: 16px;
+}
+button {
+    width: 100%;
+    padding: 15px;
+    background: #a6f0c6;
+    color: #101510;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+.transaction {
+    background: #171b25;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+h2 {
+    font-size: 19px;
+    margin-top: 30px;
+}
+</style>
 </head>
 <body>
-<h1>My Finance Assistant 💰</h1>
-<h2>Dashboard</h2>
-<h3>Total Expenses: ₹<span id="total">0</span></h3>
-<h2>Add Your Expense</h2>
-<input type="text" id="expenseName" placeholder="Expense name">
-<br><br>
-<input type="number" id="expenseAmount" placeholder="Amount">
-<br><br>
-<button onclick="addExpense()">Add Expense</button>
-<h2>Expense History</h2>
-<ul id="expenseList"></ul>
+<div class="container">
+<h1>FinanceX ✦</h1>
+<p class="subtitle">Your personal money dashboard</p>
+<div class="card balance">
+    <p class="label">Total Balance</p>
+    <div class="amount" id="balance">₹0</div>
+    <p class="label">Available balance</p>
+</div>
+<div class="stats">
+<div class="card">
+    <p class="label">Income</p>
+    <h3 class="green" id="income">₹0</h3>
+</div>
+<div class="card">
+    <p class="label">Expenses</p>
+    <h3 class="red" id="expense">₹0</h3>
+</div>
+</div>
+<h2>Add Transaction</h2>
+<input id="name" placeholder="Transaction name">
+<input id="amount" type="number" placeholder="Amount">
+<select id="type">
+<option value="expense">Expense</option>
+<option value="income">Income</option>
+</select>
+
++ Add Transaction
+
+<h2>Recent Transactions</h2>
+<div id="history"></div>
+</div>
 <script>
-    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
-    function displayExpenses() {
-        let total = 0;
-        document.getElementById("expenseList").innerHTML = "";
-        expenses.forEach(function(expense) {
-            total += expense.amount;
-            let item = document.createElement("li");
-            item.innerText = expense.name + " - ₹" + expense.amount;
-            document.getElementById("expenseList").appendChild(item);
-        });
-        document.getElementById("total").innerText = total;
+let transactions = JSON.parse(
+    localStorage.getItem("financeData") || "[]"
+);
+function addTransaction() {
+    let name = document.getElementById("name").value.trim();
+    let amount = Number(document.getElementById("amount").value);
+    let type = document.getElementById("type").value;
+    if (!name || amount <= 0 || !Number.isFinite(amount)) {
+        alert("Enter valid transaction details");
+        return;
     }
-    function addExpense() {
-        let name = document.getElementById("expenseName").value.trim();
-        let amount = Number(document.getElementById("expenseAmount").value);
-        if (name === "" || amount <= 0) {
-            alert("Enter valid details!");
-            return;
+    transactions.push({
+        name: name,
+        amount: amount,
+        type: type
+    });
+    localStorage.setItem(
+        "financeData",
+        JSON.stringify(transactions)
+    );
+    document.getElementById("name").value = "";
+    document.getElementById("amount").value = "";
+    display();
+}
+function display() {
+    let income = 0;
+    let expense = 0;
+    let history = document.getElementById("history");
+    history.innerHTML = "";
+    transactions.forEach(function(item) {
+        if (item.type === "income") {
+            income += item.amount;
+        } else {
+            expense += item.amount;
         }
-        expenses.push({
-            name: name,
-            amount: amount
-        });
-        localStorage.setItem("expenses", JSON.stringify(expenses));
-        document.getElementById("expenseName").value = "";
-        document.getElementById("expenseAmount").value = "";
-        displayExpenses();
-    }
-    displayExpenses();
+        let row = document.createElement("div");
+        row.className = "transaction";
+        let title = document.createElement("span");
+        title.textContent = item.name;
+        let value = document.createElement("span");
+        value.textContent =
+            (item.type === "income" ? "+" : "-") +
+            "₹" + item.amount;
+        value.className =
+            item.type === "income" ? "green" : "red";
+        row.appendChild(title);
+        row.appendChild(value);
+        history.prepend(row);
+    });
+    document.getElementById("income").innerText =
+        "₹" + income;
+    document.getElementById("expense").innerText =
+        "₹" + expense;
+    document.getElementById("balance").innerText =
+        "₹" + (income - expense);
+}
+display();
 </script>
 </body>
 </html>
