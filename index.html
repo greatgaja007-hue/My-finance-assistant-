@@ -102,6 +102,18 @@ h2 { font-size: 19px; margin-top: 28px; }
 <h3 class="red" id="expense">₹0</h3>
 </div>
 </div>
+ <h2>Monthly Analytics</h2>
+
+<div class="card">
+    <p class="label">Monthly Savings</p>
+    <h2 id="monthlySavings">₹0</h2>
+    <p id="savingsRate" class="green">0% savings rate</p>
+</div>
+
+<div class="card">
+    <h3>Category Breakdown</h3>
+    <div id="categoryAnalysis"></div>
+</div>
 <h2>Add Transaction</h2>
 <input id="name" placeholder="Transaction name">
 <input id="amount" type="number" placeholder="Amount">
@@ -126,6 +138,24 @@ onclick="addTransaction()">
 ADD TRANSACTION +
 
 </button>
+<h2>Monthly Analytics</h2>
+
+<div class="card">
+    <p class="label">Monthly Savings</p>
+    <h2 id="monthlySavings">₹0</h2>
+    <p id="savingsRate" class="green">0% savings rate</p>
+</div>
+
+<div class="card">
+    <h3>Category Breakdown</h3>
+    <div id="categoryAnalysis"></div>
+</div>
+
+<div class="card">
+    <h3>Income vs Expenses</h3>
+    <p id="monthlyIncome">Income: ₹0</p>
+    <p id="monthlyExpense">Expenses: ₹0</p>
+</div>    
 
 <h2>Recent Transactions</h2>
 <div id="history"></div>
@@ -170,48 +200,148 @@ JSON.stringify(transactions)
 display();
 }
 function display() {
+function display() {
+
 let income = 0;
 let expense = 0;
+
+let monthlyIncome = 0;
+let monthlyExpense = 0;
+
+let categories = {};
+
+let today = new Date();
+
+let currentMonth = today.getMonth();
+let currentYear = today.getFullYear();
+
 let history = document.getElementById("history");
+
 history.innerHTML = "";
+
 transactions.forEach(function(item, index) {
+
+let itemDate = new Date(item.date + "T00:00:00");
+
+let isCurrentMonth =
+itemDate.getMonth() === currentMonth &&
+itemDate.getFullYear() === currentYear;
+
 if (item.type === "income") {
+
 income += item.amount;
-} else {
-expense += item.amount;
+
+if (isCurrentMonth) {
+monthlyIncome += item.amount;
 }
+
+} else {
+
+expense += item.amount;
+
+if (isCurrentMonth) {
+
+monthlyExpense += item.amount;
+
+categories[item.category] =
+(categories[item.category] || 0) + item.amount;
+
+}
+
+}
+
 let row = document.createElement("div");
+
 row.className = "transaction";
+
 let details = document.createElement("div");
+
 let title = document.createElement("strong");
+
 title.textContent = item.name;
+
 let info = document.createElement("small");
+
 info.textContent = item.category + " • " + item.date;
+
 details.appendChild(title);
 details.appendChild(info);
+
 let right = document.createElement("div");
+
 let value = document.createElement("strong");
+
 value.textContent =
-(item.type === "income" ? "+" : "-") + "₹" + item.amount;
+(item.type === "income" ? "+" : "-") +
+"₹" + item.amount;
+
 value.className =
 item.type === "income" ? "green" : "red";
+
 let remove = document.createElement("button");
+
 remove.className = "delete";
+
 remove.textContent = "Delete";
+
 remove.onclick = function() {
 deleteTransaction(index);
 };
+
 right.appendChild(value);
 right.appendChild(remove);
+
 row.appendChild(details);
 row.appendChild(right);
+
 history.prepend(row);
+
 });
-document.getElementById("income").textContent = "₹" + income;
-document.getElementById("expense").textContent = "₹" + expense;
+
+document.getElementById("income").textContent =
+"₹" + income;
+
+document.getElementById("expense").textContent =
+"₹" + expense;
+
 document.getElementById("balance").textContent =
 "₹" + (income - expense);
+
+let savings = monthlyIncome - monthlyExpense;
+
+let rate = monthlyIncome > 0
+? (savings / monthlyIncome) * 100
+: 0;
+
+document.getElementById("monthlySavings").textContent =
+"₹" + savings;
+
+document.getElementById("savingsRate").textContent =
+rate.toFixed(1) + "% savings rate";
+
+document.getElementById("monthlyIncome").textContent =
+"Income: ₹" + monthlyIncome;
+
+document.getElementById("monthlyExpense").textContent =
+"Expenses: ₹" + monthlyExpense;
+
+let categoryArea =
+document.getElementById("categoryAnalysis");
+
+categoryArea.innerHTML = "";
+
+for (let category in categories) {
+
+let line = document.createElement("p");
+
+line.textContent =
+category + ": ₹" + categories[category];
+
+categoryArea.appendChild(line);
+
 }
+
+
 display();
 </script>
 </body>
