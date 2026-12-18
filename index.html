@@ -145,6 +145,12 @@ onclick="addTransaction()">
 ADD TRANSACTION +
 
 </button>
+<h2>Spending Overview</h2>
+
+<div class="card">
+    <p class="label">Where does your money go?</p>
+    <canvas id="expenseChart" width="350" height="250"></canvas>
+</div>   
 <h2>Monthly Analytics</h2>
 
 <div class="card">
@@ -402,6 +408,47 @@ if (monthlyBudget > 0) {
 
         categoryArea.appendChild(line);
     }
+drawExpenseChart(categories);
+    function drawExpenseChart(categories) {
+
+    let canvas = document.getElementById("expenseChart");
+    let ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let entries = Object.entries(categories);
+
+    if (entries.length === 0) {
+        ctx.fillStyle = "#999999";
+        ctx.font = "15px Arial";
+        ctx.fillText("No expenses this month yet", 20, 120);
+        return;
+    }
+
+    let maxAmount = Math.max(
+        ...entries.map(item => item[1])
+    );
+
+    entries.forEach(function(item, index) {
+
+        let category = item[0];
+        let amount = item[1];
+
+        let y = 30 + index * 32;
+        let barWidth = (amount / maxAmount) * 160;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "12px Arial";
+        ctx.fillText(category, 5, y + 12);
+
+        ctx.fillStyle = "#a6f0c6";
+        ctx.fillRect(90, y, barWidth, 16);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("₹" + amount, 95 + barWidth, y + 12);
+
+    });
+}
 }
 
 // Display saved transactions when the app opens
