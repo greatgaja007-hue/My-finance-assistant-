@@ -162,186 +162,187 @@ ADD TRANSACTION +
 </div>
 <script>
 let transactions = JSON.parse(
-localStorage.getItem("financeData") || "[]"
+    localStorage.getItem("financeData") || "[]"
 );
+
 document.getElementById("date").value =
-new Date().toLocaleDateString("en-CA");
+    new Date().toLocaleDateString("en-CA");
+
 function addTransaction() {
-let name = document.getElementById("name").value.trim();
-let amount = Number(document.getElementById("amount").value);
-let type = document.getElementById("type").value;
-let category = document.getElementById("category").value;
-let date = document.getElementById("date").value;
-if (!name || amount <= 0 || !Number.isFinite(amount) || !date) {
-alert("Please enter valid details!");
-return;
+
+    let name = document.getElementById("name").value.trim();
+    let amount = Number(document.getElementById("amount").value);
+    let type = document.getElementById("type").value;
+    let category = document.getElementById("category").value;
+    let date = document.getElementById("date").value;
+
+    if (!name || amount <= 0 || !Number.isFinite(amount) || !date) {
+        alert("Please enter valid details!");
+        return;
+    }
+
+    transactions.push({
+        name,
+        amount,
+        type,
+        category,
+        date
+    });
+
+    saveAndDisplay();
+
+    document.getElementById("name").value = "";
+    document.getElementById("amount").value = "";
+
+    alert("Transaction added successfully!");
 }
-transactions.push({
-name,
-amount,
-type,
-category,
-date
-});
-saveAndDisplay();
-document.getElementById("name").value = "";
-document.getElementById("amount").value = "";
-}
+
 function deleteTransaction(index) {
-if (!confirm("Delete this transaction?")) return;
-transactions.splice(index, 1);
-saveAndDisplay();
+
+    if (!confirm("Delete this transaction?")) return;
+
+    transactions.splice(index, 1);
+    saveAndDisplay();
 }
+
 function saveAndDisplay() {
-localStorage.setItem(
-"financeData",
-JSON.stringify(transactions)
-);
-display();
+
+    localStorage.setItem(
+        "financeData",
+        JSON.stringify(transactions)
+    );
+
+    display();
 }
+
 function display() {
 
-let income = 0;
-let expense = 0;
+    let income = 0;
+    let expense = 0;
+    let monthlyIncome = 0;
+    let monthlyExpense = 0;
+    let categories = {};
 
-let monthlyIncome = 0;
-let monthlyExpense = 0;
+    let today = new Date();
+    let currentMonth = today.getMonth();
+    let currentYear = today.getFullYear();
 
-let categories = {};
+    let history = document.getElementById("history");
+    history.innerHTML = "";
 
-let today = new Date();
+    transactions.forEach(function(item, index) {
 
-let currentMonth = today.getMonth();
-let currentYear = today.getFullYear();
+        let itemDate = new Date(item.date + "T00:00:00");
 
-let history = document.getElementById("history");
+        let isCurrentMonth =
+            itemDate.getMonth() === currentMonth &&
+            itemDate.getFullYear() === currentYear;
 
-history.innerHTML = "";
+        if (item.type === "income") {
 
-transactions.forEach(function(item, index) {
+            income += item.amount;
 
-let itemDate = new Date(item.date + "T00:00:00");
+            if (isCurrentMonth) {
+                monthlyIncome += item.amount;
+            }
 
-let isCurrentMonth =
-itemDate.getMonth() === currentMonth &&
-itemDate.getFullYear() === currentYear;
+        } else {
 
-if (item.type === "income") {
+            expense += item.amount;
 
-income += item.amount;
+            if (isCurrentMonth) {
+                monthlyExpense += item.amount;
 
-if (isCurrentMonth) {
-monthlyIncome += item.amount;
+                let cat = item.category || "Other";
+
+                categories[cat] =
+                    (categories[cat] || 0) + item.amount;
+            }
+        }
+
+        let row = document.createElement("div");
+        row.className = "transaction";
+
+        let details = document.createElement("div");
+
+        let title = document.createElement("strong");
+        title.textContent = item.name;
+
+        let info = document.createElement("small");
+        info.textContent = (item.category || "Other") + " • " + item.date;
+
+        details.appendChild(title);
+        details.appendChild(info);
+
+        let right = document.createElement("div");
+
+        let value = document.createElement("strong");
+
+        value.textContent =
+            (item.type === "income" ? "+" : "-") +
+            "₹" + item.amount;
+
+        value.className =
+            item.type === "income" ? "green" : "red";
+
+        let remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "Delete";
+
+        remove.onclick = function() {
+            deleteTransaction(index);
+        };
+
+        right.appendChild(value);
+        right.appendChild(remove);
+
+        row.appendChild(details);
+        row.appendChild(right);
+
+        history.prepend(row);
+    });
+
+    document.getElementById("income").textContent = "₹" + income;
+    document.getElementById("expense").textContent = "₹" + expense;
+    document.getElementById("balance").textContent = "₹" + (income - expense);
+
+    let savings = monthlyIncome - monthlyExpense;
+
+    let rate = monthlyIncome > 0
+        ? (savings / monthlyIncome) * 100
+        : 0;
+
+    document.getElementById("monthlySavings").textContent =
+        "₹" + savings;
+
+    document.getElementById("savingsRate").textContent =
+        rate.toFixed(1) + "% savings rate";
+
+    document.getElementById("monthlyIncome").textContent =
+        "Income: ₹" + monthlyIncome;
+
+    document.getElementById("monthlyExpense").textContent =
+        "Expenses: ₹" + monthlyExpense;
+
+    let categoryArea =
+        document.getElementById("categoryAnalysis");
+
+    categoryArea.innerHTML = "";
+
+    for (let category in categories) {
+
+        let line = document.createElement("p");
+
+        line.textContent =
+            category + ": ₹" + categories[category];
+
+        categoryArea.appendChild(line);
+    }
 }
 
-} else {
-
-expense += item.amount;
-
-if (isCurrentMonth) {
-
-monthlyExpense += item.amount;
-
-categories[item.category] =
-(categories[item.category] || 0) + item.amount;
-
-}
-
-}
-
-let row = document.createElement("div");
-
-row.className = "transaction";
-
-let details = document.createElement("div");
-
-let title = document.createElement("strong");
-
-title.textContent = item.name;
-
-let info = document.createElement("small");
-
-info.textContent = item.category + " • " + item.date;
-
-details.appendChild(title);
-details.appendChild(info);
-
-let right = document.createElement("div");
-
-let value = document.createElement("strong");
-
-value.textContent =
-(item.type === "income" ? "+" : "-") +
-"₹" + item.amount;
-
-value.className =
-item.type === "income" ? "green" : "red";
-
-let remove = document.createElement("button");
-
-remove.className = "delete";
-
-remove.textContent = "Delete";
-
-remove.onclick = function() {
-deleteTransaction(index);
-};
-
-right.appendChild(value);
-right.appendChild(remove);
-
-row.appendChild(details);
-row.appendChild(right);
-
-history.prepend(row);
-
-});
-
-document.getElementById("income").textContent =
-"₹" + income;
-
-document.getElementById("expense").textContent =
-"₹" + expense;
-
-document.getElementById("balance").textContent =
-"₹" + (income - expense);
-
-let savings = monthlyIncome - monthlyExpense;
-
-let rate = monthlyIncome > 0
-? (savings / monthlyIncome) * 100
-: 0;
-
-document.getElementById("monthlySavings").textContent =
-"₹" + savings;
-
-document.getElementById("savingsRate").textContent =
-rate.toFixed(1) + "% savings rate";
-
-document.getElementById("monthlyIncome").textContent =
-"Income: ₹" + monthlyIncome;
-
-document.getElementById("monthlyExpense").textContent =
-"Expenses: ₹" + monthlyExpense;
-
-let categoryArea =
-document.getElementById("categoryAnalysis");
-
-categoryArea.innerHTML = "";
-
-for (let category in categories) {
-
-let line = document.createElement("p");
-
-line.textContent =
-category + ": ₹" + categories[category];
-
-categoryArea.appendChild(line);
-
-}
-
-
+// Display saved transactions when the app opens
 display();
+
 </script>
 </body>
 </html>
