@@ -102,7 +102,25 @@ h2 { font-size: 19px; margin-top: 28px; }
 <h3 class="red" id="expense">₹0</h3>
 </div>
 </div>
+<h2>Monthly Budget</h2>
 
+<div class="card">
+    <p class="label">Set your monthly spending limit</p>
+
+    <input
+        type="number"
+        id="budgetInput"
+        placeholder="Enter budget amount"
+    >
+
+    <button onclick="setBudget()">
+        SAVE BUDGET
+    </button>
+
+    <h3 id="budgetStatus">Budget: Not set</h3>
+
+    <p id="budgetWarning" class="green"></p>
+</div>
 <h2>Add Transaction</h2>
 <input id="name" placeholder="Transaction name">
 <input id="amount" type="number" placeholder="Amount">
@@ -156,7 +174,32 @@ let transactions = JSON.parse(
 
 document.getElementById("date").value =
     new Date().toLocaleDateString("en-CA");
+    
+let monthlyBudget = Number(
+    localStorage.getItem("monthlyBudget") || 0
+);
 
+function setBudget() {
+
+    let value = Number(
+        document.getElementById("budgetInput").value
+    );
+
+    if (value <= 0 || !Number.isFinite(value)) {
+        alert("Enter a valid budget!");
+        return;
+    }
+
+    monthlyBudget = value;
+
+    localStorage.setItem("monthlyBudget", monthlyBudget);
+
+    document.getElementById("budgetInput").value = "";
+
+    display();
+
+    alert("Monthly budget saved!");
+}
 function addTransaction() {
 
     let name = document.getElementById("name").value.trim();
