@@ -4,9 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FinanceX</title>
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 body {
     margin: 0;
     padding: 20px;
@@ -18,96 +16,90 @@ body {
     max-width: 450px;
     margin: auto;
 }
-h1 {
-    font-size: 27px;
-}
-.subtitle {
-    color: #888;
-}
+h1 { font-size: 28px; }
+.label { color: #999; font-size: 14px; }
 .card {
     background: #171b25;
-    padding: 22px;
-    border-radius: 20px;
-    margin: 20px 0;
+    padding: 20px;
+    border-radius: 18px;
+    margin: 15px 0;
 }
 .balance {
-    background: linear-gradient(135deg, #252d40, #111827);
-}
-.label {
-    color: #aaa;
-    font-size: 14px;
+    background: linear-gradient(135deg,#26344c,#101522);
 }
 .amount {
     font-size: 32px;
     font-weight: bold;
-    margin-top: 10px;
 }
 .stats {
     display: flex;
     gap: 12px;
 }
-.stats .card {
-    flex: 1;
-    min-width: 0;
-}
-.green {
-    color: #45d69b;
-}
-.red {
-    color: #ff7373;
-}
+.stats .card { flex: 1; min-width: 0; }
+.green { color: #45d69b; }
+.red { color: #ff7373; }
 input, select {
     width: 100%;
     padding: 14px;
     margin: 8px 0;
+    background: #171b25;
     border: 1px solid #303746;
     border-radius: 10px;
-    background: #171b25;
     color: white;
     font-size: 16px;
 }
 button {
     width: 100%;
-    padding: 15px;
-    background: #a6f0c6;
-    color: #101510;
+    padding: 16px;
     border: none;
     border-radius: 12px;
-    font-size: 16px;
+    background: #a6f0c6;
+    color: #101510;
     font-weight: bold;
-    margin-top: 10px;
+    font-size: 16px;
 }
+h2 { font-size: 19px; margin-top: 28px; }
 .transaction {
     background: #171b25;
-    padding: 15px;
+    padding: 14px;
     margin: 10px 0;
     border-radius: 12px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 10px;
 }
-h2 {
-    font-size: 19px;
-    margin-top: 30px;
+.transaction small {
+    display: block;
+    color: #999;
+    margin-top: 5px;
+}
+.delete {
+    width: auto;
+    padding: 8px 12px;
+    background: #462329;
+    color: #ffaaaa;
+    font-size: 12px;
 }
 </style>
 </head>
 <body>
 <div class="container">
 <h1>FinanceX ✦</h1>
-<p class="subtitle">Your personal money dashboard</p>
+<p class="label">Your personal money dashboard</p>
 <div class="card balance">
-    <p class="label">Total Balance</p>
-    <div class="amount" id="balance">₹0</div>
-    <p class="label">Available balance</p>
+<p class="label">Total Balance</p>
+<div class="amount" id="balance">₹0</div>
+<p class="label">Available balance</p>
 </div>
 <div class="stats">
 <div class="card">
-    <p class="label">Income</p>
-    <h3 class="green" id="income">₹0</h3>
+<p class="label">Income</p>
+<h3 class="green" id="income">₹0</h3>
 </div>
 <div class="card">
-    <p class="label">Expenses</p>
-    <h3 class="red" id="expense">₹0</h3>
+<p class="label">Expenses</p>
+<h3 class="red" id="expense">₹0</h3>
 </div>
 </div>
 <h2>Add Transaction</h2>
@@ -116,75 +108,104 @@ h2 {
 <select id="type">
 <option value="expense">Expense</option>
 <option value="income">Income</option>
-</select> 
-<button
-style="display:block; width:100%; padding:18px; background:#a6f0c6; color:black; border-radius:12px; font-size:18px; font-weight:bold; margin-top:15px; border:none;"
-onclick="addTransaction()">
+</select>
+<select id="category">
+<option>Food</option>
+<option>Travel</option>
+<option>Shopping</option>
+<option>Bills</option>
+<option>Education</option>
+<option>Health</option>
+<option>Other</option>
+</select>
+<input id="date" type="date">
 
 ADD TRANSACTION +
-
-</button>
-
 
 <h2>Recent Transactions</h2>
 <div id="history"></div>
 </div>
 <script>
 let transactions = JSON.parse(
-    localStorage.getItem("financeData") || "[]"
+localStorage.getItem("financeData") || "[]"
 );
+document.getElementById("date").value =
+new Date().toLocaleDateString("en-CA");
 function addTransaction() {
-    let name = document.getElementById("name").value.trim();
-    let amount = Number(document.getElementById("amount").value);
-    let type = document.getElementById("type").value;
-    if (!name || amount <= 0 || !Number.isFinite(amount)) {
-        alert("Enter valid transaction details");
-        return;
-    }
-    transactions.push({
-        name: name,
-        amount: amount,
-        type: type
-    });
-    localStorage.setItem(
-        "financeData",
-        JSON.stringify(transactions)
-    );
-    document.getElementById("name").value = "";
-    document.getElementById("amount").value = "";
-    display();
+let name = document.getElementById("name").value.trim();
+let amount = Number(document.getElementById("amount").value);
+let type = document.getElementById("type").value;
+let category = document.getElementById("category").value;
+let date = document.getElementById("date").value;
+if (!name || amount <= 0 || !Number.isFinite(amount) || !date) {
+alert("Please enter valid details!");
+return;
+}
+transactions.push({
+name,
+amount,
+type,
+category,
+date
+});
+saveAndDisplay();
+document.getElementById("name").value = "";
+document.getElementById("amount").value = "";
+}
+function deleteTransaction(index) {
+if (!confirm("Delete this transaction?")) return;
+transactions.splice(index, 1);
+saveAndDisplay();
+}
+function saveAndDisplay() {
+localStorage.setItem(
+"financeData",
+JSON.stringify(transactions)
+);
+display();
 }
 function display() {
-    let income = 0;
-    let expense = 0;
-    let history = document.getElementById("history");
-    history.innerHTML = "";
-    transactions.forEach(function(item) {
-        if (item.type === "income") {
-            income += item.amount;
-        } else {
-            expense += item.amount;
-        }
-        let row = document.createElement("div");
-        row.className = "transaction";
-        let title = document.createElement("span");
-        title.textContent = item.name;
-        let value = document.createElement("span");
-        value.textContent =
-            (item.type === "income" ? "+" : "-") +
-            "₹" + item.amount;
-        value.className =
-            item.type === "income" ? "green" : "red";
-        row.appendChild(title);
-        row.appendChild(value);
-        history.prepend(row);
-    });
-    document.getElementById("income").innerText =
-        "₹" + income;
-    document.getElementById("expense").innerText =
-        "₹" + expense;
-    document.getElementById("balance").innerText =
-        "₹" + (income - expense);
+let income = 0;
+let expense = 0;
+let history = document.getElementById("history");
+history.innerHTML = "";
+transactions.forEach(function(item, index) {
+if (item.type === "income") {
+income += item.amount;
+} else {
+expense += item.amount;
+}
+let row = document.createElement("div");
+row.className = "transaction";
+let details = document.createElement("div");
+let title = document.createElement("strong");
+title.textContent = item.name;
+let info = document.createElement("small");
+info.textContent = item.category + " • " + item.date;
+details.appendChild(title);
+details.appendChild(info);
+let right = document.createElement("div");
+let value = document.createElement("strong");
+value.textContent =
+(item.type === "income" ? "+" : "-") + "₹" + item.amount;
+value.className =
+item.type === "income" ? "green" : "red";
+let remove = document.createElement("button");
+remove.className = "delete";
+remove.textContent = "Delete";
+remove.onclick = function() {
+deleteTransaction(index);
+};
+right.appendChild(value);
+right.appendChild(remove);
+row.appendChild(details);
+row.appendChild(right);
+history.prepend(row);
+});
+document.getElementById("income").textContent = "₹" + income;
+document.getElementById("expense").textContent = "₹" + expense;
+document.getElementById("balance").textContent =
+"₹" + (income - expense);
 }
 display();
 </script>
