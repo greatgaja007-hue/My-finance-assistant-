@@ -355,7 +355,39 @@ function display() {
 
     document.getElementById("monthlyExpense").textContent =
         "Expenses: ₹" + monthlyExpense;
+let budgetStatus = document.getElementById("budgetStatus");
+let budgetWarning = document.getElementById("budgetWarning");
 
+if (monthlyBudget > 0) {
+
+    let remaining = monthlyBudget - monthlyExpense;
+    let percentage = (monthlyExpense / monthlyBudget) * 100;
+
+    budgetStatus.textContent =
+        "Budget: ₹" + monthlyBudget +
+        " | Spent: ₹" + monthlyExpense +
+        " | Remaining: ₹" + remaining;
+
+    if (percentage >= 100) {
+        budgetWarning.textContent = "⚠️ Budget exceeded!";
+        budgetWarning.className = "red";
+    }
+    else if (percentage >= 80) {
+        budgetWarning.textContent = "⚠️ Warning! You have used " +
+            percentage.toFixed(1) + "% of your budget.";
+        budgetWarning.className = "red";
+    }
+    else {
+        budgetWarning.textContent =
+            "✓ You're within your budget. " +
+            percentage.toFixed(1) + "% used.";
+        budgetWarning.className = "green";
+    }
+
+} else {
+    budgetStatus.textContent = "Budget: Not set";
+    budgetWarning.textContent = "Set a monthly budget to get started.";
+}
     let categoryArea =
         document.getElementById("categoryAnalysis");
 
